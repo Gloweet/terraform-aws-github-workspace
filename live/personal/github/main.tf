@@ -78,7 +78,7 @@ locals {
           value = var.github_personal_pat
         },
       ],
-      var.actual_mcp_token != "" ? [
+      nonsensitive(var.actual_mcp_token) != "" ? [
         {
           name  = "ACTUAL_MCP_TOKEN"
           value = var.actual_mcp_token
