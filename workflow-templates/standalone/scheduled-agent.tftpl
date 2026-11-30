@@ -77,9 +77,17 @@ jobs:
           cat > "$HOME/.config/himalaya/config.toml" <<EOF
           [accounts.gmail]
           email = "$${GOOGLE_EMAIL}"
+          default = true
+
+          backend.type = "imap"
           backend.host = "imap.gmail.com"
+          backend.port = 993
+          backend.encryption.type = "tls"
           backend.login = "$${GOOGLE_EMAIL}"
+          backend.auth.type = "password"
           backend.auth.cmd = "printenv GOOGLE_APP_PASSWORD"
+
+          folder.aliases.inbox = "INBOX"
           folder.aliases.drafts = "[Gmail]/Drafts"
           folder.aliases.trash = "[Gmail]/Bin"
           EOF
