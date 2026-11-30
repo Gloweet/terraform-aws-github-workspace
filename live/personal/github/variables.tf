@@ -42,8 +42,8 @@ variable "actual_sync_id" {
 
 variable "actual_mcp_url" {
   type        = string
-  description = "Actual Budget MCP endpoint reachable from the self-hosted runner, e.g. http://actual-mcp.actual.svc.cluster.local:3600/http"
-  default     = "http://actual-mcp.actual.svc.cluster.local:3600/http"
+  description = "Actual Budget MCP endpoint reachable from the self-hosted runner. The MCP server serves streamable HTTP on /http."
+  default     = "https://actual.antoninmarxer.com/http"
 }
 
 variable "actual_mcp_token" {
