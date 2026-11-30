@@ -15,9 +15,11 @@ This is the unattended scheduled run, so make it **read-only**:
    (`GOOGLE_EMAIL` + `GOOGLE_APP_PASSWORD`, IMAP) and extract bank alerts,
    invoices and subscription renewals. Creating drafts is allowed; never send,
    delete or move messages, and never configure SMTP.
-3. **Alerts** - post a concise summary to the Discord budget webhook
+3. **Alerts** — post a concise summary to the Discord budget webhook
    (`DISCORD_BUDGET_WEBHOOK`) only when there is something actionable (anomaly,
-   budget threshold, renewal). Do not log financial data or email content.
+   budget threshold, renewal). Use `curl` with a non-default `User-Agent`
+   (Discord returns 403 for Python urllib's default UA). Do not log financial
+   data or email content.
 4. **Report** - write what you checked, what you found and what you propose to
    change. The scheduled run itself changes nothing.
 

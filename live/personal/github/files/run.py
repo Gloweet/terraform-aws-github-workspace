@@ -51,7 +51,21 @@ def main() -> int:
     command.append(prompt)
 
     print(f"running opencode (model={model or 'default'}, prompt={len(prompt)} chars)", flush=True)
-    return subprocess.call(command)
+
+    # opencode prints tool calls and tool results to stdout. This job handles
+    # financial and email data, so capture the transcript in a runner-temp file
+    # and do not let it reach the retained Actions log.
+    log_path = Path(os.environ.get("RUNNER_TEMP", "/tmp")) / "opencode-agent.log"
+    with open(log_path, "w", encoding="utf-8") as log:
+        rc = subprocess.call(command, stdout=log, stderr=subprocess.STDOUT)
+    print(f"opencode finished (exit {rc}); transcript withheld from Actions logs", flush=True)
+    try:
+        log_path.unlink()
+    except OSError:
+        pass
+    if rc != 0:
+        print("opencode failed; re-run locally with the same prompt for details", file=sys.stderr)
+    return rc
 
 
 if __name__ == "__main__":
