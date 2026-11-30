@@ -16,7 +16,7 @@ locals {
       runner         = ["self-hosted", "linux", "x64"]
       python_version = "3.12"
       cron           = "0 7 * * *" # daily, 07:00 UTC
-      command        = "python agents/run.py"
+      command        = "python3 agents/run.py"
       gateway_url    = "http://litellm.internal:4000/v1"
       model_var      = "AI_MODEL"
       env_vars       = ["AI_MODEL", "ACTUAL_SYNC_ID", "ACTUAL_MCP_URL", "GOOGLE_EMAIL"]
