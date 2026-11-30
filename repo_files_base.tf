@@ -58,7 +58,11 @@ resource "github_repository_file" "varfiles" {
   }
 }
 
+# Only scaffold backend.tf when the repository actually runs Terraform (it has
+# environments with a state backend, or an explicit global backend). Repos that
+# only host scheduled agents (no environment, no AWS) must not get one.
 resource "github_repository_file" "backend_tf" {
+  count               = length(var.environments) > 0 || var.state_config.set_backend ? 1 : 0
   repository          = local.repo.name
   file                = "${var.repo.working_dir}/backend.tf"
   overwrite_on_create = true
@@ -69,4 +73,9 @@ resource "github_repository_file" "backend_tf" {
       content
     ]
   }
+}
+
+moved {
+  from = github_repository_file.backend_tf
+  to   = github_repository_file.backend_tf[0]
 }

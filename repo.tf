@@ -1,11 +1,15 @@
-data "github_repository" "repo" {
-  count = var.repo.create_repo ? 0 : 1
-  name  = var.repo.name
+# `module.repo` used to be created with `count = 1`. It is now always a single
+# module instance (it handles both created and existing repos internally), so
+# migrate the existing indexed address to avoid a destroy/recreate of every
+# already-applied consumer's repository.
+moved {
+  from = module.repo[0]
+  to   = module.repo
 }
 
 module "repo" {
   source                  = "./modules/repo-github"
-  count                   = var.repo.create_repo ? 1 : 0
+  create_repo             = var.repo.create_repo
   github_repo_description = var.repo.description
   github_auto_init        = var.repo.auto_init
   repo_org                = var.repo.repo_org
@@ -29,5 +33,8 @@ module "repo" {
 }
 
 locals {
-  repo = var.repo.create_repo ? one(module.repo).github_repo : one(data.github_repository.repo)
+  # `modules/repo-github` handles both paths: it creates the repo when
+  # `create_repo` is true and reads it via a data source otherwise, so the same
+  # repo-level vars/secrets/files management works for existing repositories.
+  repo = module.repo.github_repo
 }

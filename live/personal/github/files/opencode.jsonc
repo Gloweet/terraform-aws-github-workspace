@@ -1,0 +1,33 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+
+  // Actual Budget MCP: the scheduled agent reads the budget through the same
+  // server the interactive Hermes agent uses. The URL and bearer token are
+  // repo-level values (ACTUAL_MCP_URL / ACTUAL_MCP_TOKEN) so the runner can
+  // point at whichever reachable endpoint it has.
+  "mcp": {
+    "actual": {
+      "type": "remote",
+      "url": "{env:ACTUAL_MCP_URL}",
+      "oauth": false,
+      "headers": {
+        "Authorization": "Bearer {env:ACTUAL_MCP_TOKEN}"
+      }
+    }
+  },
+
+  // The unattended run is read-only. Keep the read tools and hard-disable every
+  // mutation exposed by the Actual MCP server, so a prompt-injection attempt
+  // cannot rewrite transactions or categories.
+  "tools": {
+    "actual_manage_transactions": false,
+    "actual_manage_categories": false,
+    "actual_manage_accounts": false,
+    "actual_manage_payees": false,
+    "actual_manage_tags": false,
+    "actual_manage_rules": false,
+    "actual_manage_schedules": false,
+    "actual_manage_budget_months": false,
+    "actual_manage_budget_files": false
+  }
+}

@@ -1,0 +1,104 @@
+name: Scheduled agent
+
+# Cron-triggered personal agent (plus manual dispatch). The workflow runs on the
+# self-hosted runner so it can reach the LiteLLM gateway, installs Python and the
+# pinned opencode CLI, then hands off to a repo-owned Python entrypoint.
+#
+# There is deliberately no GitHub environment: every credential below is a
+# repository-level variable or secret.
+on:
+  schedule:
+    - cron: "${cron}"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: scheduled-agent
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ${runs_on}
+    timeout-minutes: ${timeout_minutes}
+    env:
+%{ for name in env_vars ~}
+      ${name}: $${{ vars.${name} }}
+%{ endfor ~}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      # The self-hosted runner is not a GitHub-hosted image: actions/setup-python
+      # cannot resolve its OS/arch. Use the runner's python3 and only touch pip
+      # when requirements.txt has real entries.
+      - name: Verify Python
+        run: |
+          python3 --version
+
+      - name: Install Python dependencies
+        run: |
+          if [ -f requirements.txt ] && grep -qvE '^[[:space:]]*(#|$)' requirements.txt; then
+            python3 -m pip install -r requirements.txt
+          else
+            echo "No Python dependencies to install"
+          fi
+
+      # Installs a pinned opencode binary and points it at the LiteLLM gateway.
+      # Model routing/failover lives in the gateway itself.
+      - name: Setup opencode (LiteLLM provider)
+        id: opencode
+        uses: ./.github/actions/setup-opencode
+        with:
+          model: $${{ vars.${model_var} }}
+          gateway-url: "${gateway_url}"
+
+      # himalaya is the IMAP reader the prompt uses for Gmail. Install a pinned
+      # binary on a fresh runner, then write the read-only Gmail config. The app
+      # password stays in the step env and is read by himalaya via `printenv`.
+      - name: Install himalaya (IMAP)
+        run: |
+          export PATH="$HOME/.local/bin:$PATH"
+          if ! command -v himalaya >/dev/null 2>&1; then
+            mkdir -p "$HOME/.local/bin"
+            curl -fsSL --retry 3 https://github.com/pimalaya/himalaya/releases/download/v1.2.0/himalaya.x86_64-linux.tgz \
+              | tar -xz -C "$HOME/.local/bin"
+            echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+          fi
+          himalaya --version
+
+      - name: Configure himalaya (Gmail IMAP, read-only)
+        env:
+          GOOGLE_EMAIL: $${{ vars.GOOGLE_EMAIL }}
+          GOOGLE_APP_PASSWORD: $${{ secrets.GOOGLE_APP_PASSWORD }}
+        run: |
+          mkdir -p "$HOME/.config/himalaya"
+          cat > "$HOME/.config/himalaya/config.toml" <<EOF
+          [accounts.gmail]
+          email = "$${GOOGLE_EMAIL}"
+          default = true
+
+          backend.type = "imap"
+          backend.host = "imap.gmail.com"
+          backend.port = 993
+          backend.encryption.type = "tls"
+          backend.login = "$${GOOGLE_EMAIL}"
+          backend.auth.type = "password"
+          backend.auth.cmd = "printenv GOOGLE_APP_PASSWORD"
+
+          folder.aliases.inbox = "INBOX"
+          folder.aliases.drafts = "[Gmail]/Drafts"
+          folder.aliases.trash = "[Gmail]/Bin"
+          EOF
+
+      # Secrets are scoped to the steps that need them: pip install and
+      # setup-opencode never receive the credentials.
+      - name: Run agent
+        env:
+          MODEL: $${{ steps.opencode.outputs.model }}
+%{ for name in env_secrets ~}
+          ${name}: $${{ secrets.${name} }}
+%{ endfor ~}
+          GITHUB_TOKEN: $${{ secrets.GITHUB_TOKEN }}
+        run: ${command}
