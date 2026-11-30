@@ -67,9 +67,10 @@ environment, no Terraform, `standalone = false`.
   (`standalone = false`).
 - Daily scheduled agent (`repo.scheduled_agent`), self-hosted runner, Python +
   opencode + LiteLLM gateway.
-- Repo var `AI_MODEL`; repo secrets `LITELLM_MASTER_KEY`,
-  `DISCORD_BUDGET_WEBHOOK`, `ACTUAL_MCP_TOKEN`, `PERSONAL_GITHUB_PAT`
-  (`GITHUB_` is a reserved secret prefix on GitHub).
+- Repo vars `AI_MODEL`, `ACTUAL_SYNC_ID`, `GOOGLE_EMAIL`; repo secrets
+  `LITELLM_MASTER_KEY`, `DISCORD_BUDGET_WEBHOOK`, `ACTUAL_PASSWORD`,
+  `GOOGLE_APP_PASSWORD`, `PERSONAL_GITHUB_PAT` (`GITHUB_` is a reserved secret
+  prefix on GitHub).
 - Agent entrypoint/deps/prompt live in `live/personal/github/files/` and are
   committed to the repo via `managed_extra_files`.
 

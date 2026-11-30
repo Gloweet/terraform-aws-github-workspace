@@ -12,8 +12,8 @@ variable "github_token" {
 
 variable "ai_model" {
   type        = string
-  description = "Model id passed to opencode, e.g. litellm/opencode/glm-5.2"
-  default     = "litellm/opencode/glm-5.2"
+  description = "Model id passed to opencode, as <provider>/<model> for the LiteLLM provider, e.g. litellm/opencode/deepseek-v4.1-flash"
+  default     = "litellm/opencode/deepseek-v4.1-flash"
 }
 
 variable "litellm_master_key" {
@@ -28,9 +28,26 @@ variable "discord_budget_webhook" {
   sensitive   = true
 }
 
-variable "actual_mcp_token" {
+variable "actual_password" {
   type        = string
-  description = "Actual Budget MCP server token"
+  description = "Actual Budget password"
+  sensitive   = true
+}
+
+variable "actual_sync_id" {
+  type        = string
+  description = "Actual Budget sync id (file id)"
+  sensitive   = false
+}
+
+variable "google_email" {
+  type        = string
+  description = "Gmail address the agent reads through himalaya"
+}
+
+variable "google_app_password" {
+  type        = string
+  description = "Google app password for Gmail IMAP (himalaya)"
   sensitive   = true
 }
 

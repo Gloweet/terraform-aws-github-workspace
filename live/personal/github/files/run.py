@@ -8,8 +8,9 @@ model routing and failover).
 
 Everything the agent needs is already in the environment:
   - AI_MODEL / MODEL : model id (MODEL is set from the setup-opencode output)
-  - LITELLM_MASTER_KEY, DISCORD_BUDGET_WEBHOOK, ACTUAL_MCP_TOKEN,
-    PERSONAL_GITHUB_PAT : repo secrets injected by the workflow
+  - ACTUAL_SYNC_ID, GOOGLE_EMAIL : repo variables
+  - LITELLM_MASTER_KEY, DISCORD_BUDGET_WEBHOOK, ACTUAL_PASSWORD,
+    GOOGLE_APP_PASSWORD, PERSONAL_GITHUB_PAT : repo secrets injected by the workflow
 """
 
 from __future__ import annotations

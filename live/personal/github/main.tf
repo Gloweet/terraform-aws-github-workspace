@@ -19,11 +19,13 @@ locals {
       command        = "python agents/run.py"
       gateway_url    = "http://litellm.internal:4000/v1"
       model_var      = "AI_MODEL"
-      env_vars       = ["AI_MODEL"]
+      env_vars       = ["AI_MODEL", "ACTUAL_SYNC_ID", "GOOGLE_EMAIL"]
       env_secrets = [
         "LITELLM_MASTER_KEY",
         "DISCORD_BUDGET_WEBHOOK",
-        "ACTUAL_MCP_TOKEN",
+        "ACTUAL_PASSWORD",
+        # Gmail app password for the himalaya CLI (IMAP).
+        "GOOGLE_APP_PASSWORD",
         # GitHub reserves the `GITHUB_` secret prefix, so the personal PAT
         # cannot be stored as GITHUB_PERSONAL_PAT.
         "PERSONAL_GITHUB_PAT",
@@ -37,6 +39,14 @@ locals {
         name  = "AI_MODEL"
         value = var.ai_model
       },
+      {
+        name  = "ACTUAL_SYNC_ID"
+        value = var.actual_sync_id
+      },
+      {
+        name  = "GOOGLE_EMAIL"
+        value = var.google_email
+      },
     ]
 
     secrets = [
@@ -49,8 +59,12 @@ locals {
         value = var.discord_budget_webhook
       },
       {
-        name  = "ACTUAL_MCP_TOKEN"
-        value = var.actual_mcp_token
+        name  = "ACTUAL_PASSWORD"
+        value = var.actual_password
+      },
+      {
+        name  = "GOOGLE_APP_PASSWORD"
+        value = var.google_app_password
       },
       {
         # `GITHUB_` is a reserved secret prefix on GitHub.
