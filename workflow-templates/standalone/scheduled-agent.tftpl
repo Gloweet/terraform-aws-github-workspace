@@ -59,9 +59,10 @@ jobs:
       # password stays in the step env and is read by himalaya via `printenv`.
       - name: Install himalaya (IMAP)
         run: |
+          export PATH="$HOME/.local/bin:$PATH"
           if ! command -v himalaya >/dev/null 2>&1; then
             mkdir -p "$HOME/.local/bin"
-            curl -sSL https://github.com/pimalaya/himalaya/releases/download/v1.2.0/himalaya.x86_64-linux.tgz \
+            curl -fsSL --retry 3 https://github.com/pimalaya/himalaya/releases/download/v1.2.0/himalaya.x86_64-linux.tgz \
               | tar -xz -C "$HOME/.local/bin"
             echo "$HOME/.local/bin" >> "$GITHUB_PATH"
           fi
