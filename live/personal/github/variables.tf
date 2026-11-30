@@ -40,6 +40,19 @@ variable "actual_sync_id" {
   sensitive   = false
 }
 
+variable "actual_mcp_url" {
+  type        = string
+  description = "Actual Budget MCP endpoint reachable from the self-hosted runner, e.g. http://actual-mcp.actual.svc.cluster.local:3600/http"
+  default     = "http://actual-mcp.actual.svc.cluster.local:3600/http"
+}
+
+variable "actual_mcp_token" {
+  type        = string
+  description = "Bearer token for the Actual Budget MCP endpoint"
+  sensitive   = true
+  default     = ""
+}
+
 variable "google_email" {
   type        = string
   description = "Gmail address the agent reads through himalaya"

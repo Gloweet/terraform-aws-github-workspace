@@ -5,8 +5,9 @@ the privacy constraints for this agent.
 
 This is the unattended scheduled run, so make it **read-only**:
 
-1. **Budget** - review the budget and recent transactions with the Actual Budget
-   tooling configured for this agent (`ACTUAL_SYNC_ID` + `ACTUAL_PASSWORD`). Flag
+1. **Budget** - review the budget and recent transactions through the Actual
+   Budget MCP server configured for this agent (`ACTUAL_MCP_URL` +
+   `ACTUAL_MCP_TOKEN`). Flag
    unusual spend, missing categories, recurring charges and internal transfers
    that must not count as expenses (CCP Banque Postale -> CCP Revolut). Do not
    write; list the changes you propose.

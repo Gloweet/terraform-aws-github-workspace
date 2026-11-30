@@ -19,17 +19,18 @@ locals {
       command        = "python agents/run.py"
       gateway_url    = "http://litellm.internal:4000/v1"
       model_var      = "AI_MODEL"
-      env_vars       = ["AI_MODEL", "ACTUAL_SYNC_ID", "GOOGLE_EMAIL"]
-      env_secrets = [
+      env_vars       = ["AI_MODEL", "ACTUAL_SYNC_ID", "ACTUAL_MCP_URL", "GOOGLE_EMAIL"]
+      env_secrets = compact([
         "LITELLM_MASTER_KEY",
         "DISCORD_BUDGET_WEBHOOK",
         "ACTUAL_PASSWORD",
+        var.actual_mcp_token != "" ? "ACTUAL_MCP_TOKEN" : "",
         # Gmail app password for the himalaya CLI (IMAP).
         "GOOGLE_APP_PASSWORD",
         # GitHub reserves the `GITHUB_` secret prefix, so the personal PAT
         # cannot be stored as GITHUB_PERSONAL_PAT.
         "PERSONAL_GITHUB_PAT",
-      ]
+      ])
       timeout_minutes = 60
     }
 
@@ -44,34 +45,46 @@ locals {
         value = var.actual_sync_id
       },
       {
+        name  = "ACTUAL_MCP_URL"
+        value = var.actual_mcp_url
+      },
+      {
         name  = "GOOGLE_EMAIL"
         value = var.google_email
       },
     ]
 
-    secrets = [
-      {
-        name  = "LITELLM_MASTER_KEY"
-        value = var.litellm_master_key
-      },
-      {
-        name  = "DISCORD_BUDGET_WEBHOOK"
-        value = var.discord_budget_webhook
-      },
-      {
-        name  = "ACTUAL_PASSWORD"
-        value = var.actual_password
-      },
-      {
-        name  = "GOOGLE_APP_PASSWORD"
-        value = var.google_app_password
-      },
-      {
-        # `GITHUB_` is a reserved secret prefix on GitHub.
-        name  = "PERSONAL_GITHUB_PAT"
-        value = var.github_personal_pat
-      },
-    ]
+    secrets = concat(
+      [
+        {
+          name  = "LITELLM_MASTER_KEY"
+          value = var.litellm_master_key
+        },
+        {
+          name  = "DISCORD_BUDGET_WEBHOOK"
+          value = var.discord_budget_webhook
+        },
+        {
+          name  = "ACTUAL_PASSWORD"
+          value = var.actual_password
+        },
+        {
+          name  = "GOOGLE_APP_PASSWORD"
+          value = var.google_app_password
+        },
+        {
+          # `GITHUB_` is a reserved secret prefix on GitHub.
+          name  = "PERSONAL_GITHUB_PAT"
+          value = var.github_personal_pat
+        },
+      ],
+      var.actual_mcp_token != "" ? [
+        {
+          name  = "ACTUAL_MCP_TOKEN"
+          value = var.actual_mcp_token
+        }
+      ] : []
+    )
 
     # The agent's Python entrypoint, dependencies and daily prompt live in this
     # root and are committed into the target repository.
@@ -87,6 +100,10 @@ locals {
       {
         path    = "prompts/daily.md"
         content = file("${path.module}/files/daily.md")
+      },
+      {
+        path    = ".opencode/opencode.jsonc"
+        content = file("${path.module}/files/opencode.jsonc")
       },
     ]
   }

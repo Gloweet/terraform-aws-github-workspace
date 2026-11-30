@@ -117,6 +117,12 @@ The workflow sets up Python, runs the repo-owned `command` (default
 `env_secrets`. The repo-owned Python entrypoint drives `opencode run`, so the
 LiteLLM provider config and pinned binary still come from `setup-opencode`.
 
+The scheduled workflow also installs a pinned `himalaya` binary and writes its
+read-only Gmail IMAP config when the prompt needs email access. The repo can
+ship an `.opencode/opencode.jsonc` that points opencode at the Actual Budget MCP
+server; use `ACTUAL_MCP_URL` (var) and `ACTUAL_MCP_TOKEN` (secret), and keep the
+`actual_manage_*` tools disabled for unattended runs.
+
 ### Existing repositories
 
 `module "repo"` is always instantiated and takes `repo.create_repo`. Setting
