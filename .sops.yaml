@@ -1,0 +1,9 @@
+creation_rules:
+  # Terraform var files in live/<app>/github. The plaintext *.auto.tfvars stays
+  # gitignored (see .gitignore); the *.auto.tfvars.enc counterpart is committed.
+  # Decrypt before plan/apply:
+  #   sops -d --input-type binary --output-type binary <file>.enc > <file>
+  - path_regex: '\.auto\.tfvars$'
+    key_groups:
+      - age:
+          - age1x6jkzyxdjvkkvw7rwcxr76d6vagzwchtq29g9q4fp89pvq24yvls5flhuf
