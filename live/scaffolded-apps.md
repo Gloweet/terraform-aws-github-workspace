@@ -15,13 +15,15 @@ Keep it current: adding a row here is the last step of every bootstrap.
 | `sample-docker`    | `live/sample-docker/`    | `ecr`     | `production` (`main`) | `self-hosted`   | Minimal template, ECR repo + IAM in `aws/`, never applied                 |
 | `sample-worker`    | `live/sample-worker/`    | `worker`  | `production` (`main`) | `self-hosted`   | Minimal template for Cloudflare Workers, never applied                    |
 | `hermes-workspace` | `live/hermes-workspace/` | `ecr`     | `production` (`main`) | `self-hosted`   | Hermes agent image (`hermes-agent`), applied 2026-11-15                   |
+| `personal`         | `live/personal/`         | none      | none                  | `self-hosted`   | Existing repo (`create_repo = false`), daily scheduled agent, Python + opencode + LiteLLM, no AWS |
 
 Shared defaults across all apps: GitHub org `Gloweet`, AWS region `eu-west-3`,
 `standalone = true`, PAT auth (`github_token` + `org_token`), state bucket
 `<org>-<app>-tfstate` + DynamoDB table `<org>-<app>-tfstate-locks`, a single
 `production` environment unless stated otherwise. New apps should use the org-level
 self-hosted runner (`runner_group = ["self-hosted", "linux", "x64"]`) to avoid
-GitHub-hosted minutes.
+GitHub-hosted minutes. Agent-only repos (`personal`) are the exception: no AWS, no
+environment, no Terraform, `standalone = false`.
 
 ## Which app to copy
 
@@ -30,6 +32,7 @@ GitHub-hosted minutes.
   skeleton.
 - **Static site -> S3/CloudFront**: `live/sample-s3/`.
 - **Static site -> Cloudflare Workers**: `live/sample-worker/`.
+- **Scheduled agent (no app, no AWS)**: `live/personal/`.
 
 ## Per-app details
 
@@ -57,6 +60,18 @@ GitHub-hosted minutes.
   configured per agent in `config.yaml` (`mcp_servers:`), not in the image.
 - Applied 2026-11-15 (ECR repo + GitHub repo). The first image still has to be
   built and pushed before an agent can use it.
+
+### personal
+
+- Existing repo (`create_repo = false`), no environment, no AWS, no Terraform
+  (`standalone = false`).
+- Daily scheduled agent (`repo.scheduled_agent`), self-hosted runner, Python +
+  opencode + LiteLLM gateway.
+- Repo var `AI_MODEL`; repo secrets `LITELLM_MASTER_KEY`,
+  `DISCORD_BUDGET_WEBHOOK`, `ACTUAL_MCP_TOKEN`, `PERSONAL_GITHUB_PAT`
+  (`GITHUB_` is a reserved secret prefix on GitHub).
+- Agent entrypoint/deps/prompt live in `live/personal/github/files/` and are
+  committed to the repo via `managed_extra_files`.
 
 ### sample-s3 / sample-docker / sample-worker
 

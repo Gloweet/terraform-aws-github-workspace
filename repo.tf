@@ -1,11 +1,6 @@
-data "github_repository" "repo" {
-  count = var.repo.create_repo ? 0 : 1
-  name  = var.repo.name
-}
-
 module "repo" {
   source                  = "./modules/repo-github"
-  count                   = var.repo.create_repo ? 1 : 0
+  create_repo             = var.repo.create_repo
   github_repo_description = var.repo.description
   github_auto_init        = var.repo.auto_init
   repo_org                = var.repo.repo_org
@@ -29,5 +24,8 @@ module "repo" {
 }
 
 locals {
-  repo = var.repo.create_repo ? one(module.repo).github_repo : one(data.github_repository.repo)
+  # `modules/repo-github` handles both paths: it creates the repo when
+  # `create_repo` is true and reads it via a data source otherwise, so the same
+  # repo-level vars/secrets/files management works for existing repositories.
+  repo = module.repo.github_repo
 }

@@ -100,6 +100,32 @@ Harness files are created once and then owned by the target repo
 through the LiteLLM gateway, so harness jobs use `ai_harness_runner` (self-hosted
 by default), not the deploy target's runner.
 
+### Scheduled agent (`repo_files_agent.tf`)
+
+Opt-in via `repo.scheduled_agent = { ... }` (null disables it). It is independent
+of `environments`, `standalone` and AWS: everything is repository-level. It
+scaffolds:
+
+- `.github/workflows/scheduled-agent.yml` — cron + `workflow_dispatch`, rendered
+  from `workflow-templates/standalone/scheduled-agent.tftpl`.
+- `.github/actions/setup-opencode/action.yml` — reused verbatim from
+  `workflow-templates/ai-harness/` (single implementation); only written when the
+  AI harness is not enabled, to avoid managing the same path twice.
+
+The workflow sets up Python, runs the repo-owned `command` (default
+`python agents/run.py`), and injects the configured repo `env_vars` /
+`env_secrets`. The repo-owned Python entrypoint drives `opencode run`, so the
+LiteLLM provider config and pinned binary still come from `setup-opencode`.
+
+### Existing repositories
+
+`module "repo"` is always instantiated and takes `repo.create_repo`. Setting
+`create_repo = false` makes it read the repo via `data.github_repository` while
+still managing repo-level vars/secrets and `extra_files` /
+`managed_extra_files` in place. `repo_files_base.tf` only writes `backend.tf`
+when the repo actually runs Terraform (non-empty `environments` or
+`state_config.set_backend`), so an agent-only repo gets no Terraform scaffolding.
+
 ### Adding a new app
 
 1. Read `live/scaffolded-apps.md` and copy the closest existing app, otherwise the matching `live/sample-<target>/` → `live/<new-app>/aws/` and `live/<new-app>/github/`, then update locals

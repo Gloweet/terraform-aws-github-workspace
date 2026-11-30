@@ -1,0 +1,4 @@
+# Agent Python dependencies.
+# The default runner (agents/run.py) only shells out to opencode and uses the
+# standard library, so nothing is required here. Add the packages the finance /
+# email skills need (MCP client, OCR, email parsing, ...) below.

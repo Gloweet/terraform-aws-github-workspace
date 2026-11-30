@@ -201,6 +201,22 @@ variable "repo" {
     ai_harness        = optional(bool, false)
     ai_harness_runner = optional(any, ["self-hosted", "linux", "x64"])
     ai_harness_model  = optional(string, "litellm/opencode/glm-5.2")
+
+    # Scheduled agent: a cron-triggered workflow that runs a repo-owned Python
+    # entrypoint which drives opencode against the LiteLLM gateway, on the
+    # self-hosted runner. Independent of `environments` (repository-level
+    # vars/secrets only) and of AWS. Leave null to disable.
+    scheduled_agent = optional(object({
+      runner          = optional(any, ["self-hosted", "linux", "x64"])
+      python_version  = optional(string, "3.12")
+      cron            = optional(string, "0 7 * * *")
+      command         = optional(string, "python agents/run.py")
+      gateway_url     = optional(string, "http://litellm.internal:4000/v1")
+      model_var       = optional(string, "AI_MODEL")
+      env_vars        = optional(list(string), [])
+      env_secrets     = optional(list(string), [])
+      timeout_minutes = optional(number, 60)
+    }), null)
   })
   description = "Configuration for the GitHub repository"
 

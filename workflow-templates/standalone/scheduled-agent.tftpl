@@ -1,0 +1,61 @@
+name: Scheduled agent
+
+# Cron-triggered personal agent (plus manual dispatch). The workflow runs on the
+# self-hosted runner so it can reach the LiteLLM gateway, installs Python and the
+# pinned opencode CLI, then hands off to a repo-owned Python entrypoint.
+#
+# There is deliberately no GitHub environment: every credential below is a
+# repository-level variable or secret.
+on:
+  schedule:
+    - cron: "${cron}"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: scheduled-agent
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ${runs_on}
+    timeout-minutes: ${timeout_minutes}
+    env:
+%{ for name in env_vars ~}
+      ${name}: $${{ vars.${name} }}
+%{ endfor ~}
+%{ for name in env_secrets ~}
+      ${name}: $${{ secrets.${name} }}
+%{ endfor ~}
+      GITHUB_TOKEN: $${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "${python_version}"
+
+      - name: Install Python dependencies
+        run: |
+          python -m pip install --upgrade pip
+          if [ -f requirements.txt ]; then
+            python -m pip install -r requirements.txt
+          fi
+
+      # Installs a pinned opencode binary and points it at the LiteLLM gateway.
+      # Model routing/failover lives in the gateway itself.
+      - name: Setup opencode (LiteLLM provider)
+        id: opencode
+        uses: ./.github/actions/setup-opencode
+        with:
+          model: $${{ vars.${model_var} }}
+          gateway-url: "${gateway_url}"
+
+      - name: Run agent
+        env:
+          MODEL: $${{ steps.opencode.outputs.model }}
+        run: ${command}

@@ -1,0 +1,7 @@
+github_token            = ""
+github_organization     = "Gloweet"
+ai_model                = "litellm/opencode/glm-5.2"
+litellm_master_key      = ""
+discord_budget_webhook  = ""
+actual_mcp_token        = ""
+github_personal_pat     = ""
