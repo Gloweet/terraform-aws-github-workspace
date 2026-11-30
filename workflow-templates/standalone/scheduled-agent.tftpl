@@ -26,10 +26,6 @@ jobs:
 %{ for name in env_vars ~}
       ${name}: $${{ vars.${name} }}
 %{ endfor ~}
-%{ for name in env_secrets ~}
-      ${name}: $${{ secrets.${name} }}
-%{ endfor ~}
-      GITHUB_TOKEN: $${{ secrets.GITHUB_TOKEN }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -55,7 +51,13 @@ jobs:
           model: $${{ vars.${model_var} }}
           gateway-url: "${gateway_url}"
 
+      # Secrets are scoped to this step only: the pip install and the
+      # setup-opencode action never need them.
       - name: Run agent
         env:
           MODEL: $${{ steps.opencode.outputs.model }}
+%{ for name in env_secrets ~}
+          ${name}: $${{ secrets.${name} }}
+%{ endfor ~}
+          GITHUB_TOKEN: $${{ secrets.GITHUB_TOKEN }}
         run: ${command}

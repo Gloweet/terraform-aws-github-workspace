@@ -1,3 +1,12 @@
+# `module.repo` used to be created with `count = 1`. It is now always a single
+# module instance (it handles both created and existing repos internally), so
+# migrate the existing indexed address to avoid a destroy/recreate of every
+# already-applied consumer's repository.
+moved {
+  from = module.repo[0]
+  to   = module.repo
+}
+
 module "repo" {
   source                  = "./modules/repo-github"
   create_repo             = var.repo.create_repo

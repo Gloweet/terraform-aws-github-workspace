@@ -3,6 +3,8 @@ locals {
     name        = "personal"
     description = "Personal agent: finances + emails (budget tracking, alerts, reports)"
     # The repository already exists (Gloweet/personal); manage it in place.
+    # `description`/`is_private` are not applied when create_repo = false (only
+    # vars, secrets and files are); `is_private` gates branch protection.
     create_repo = false
     repo_org    = "Gloweet"
     is_private  = true

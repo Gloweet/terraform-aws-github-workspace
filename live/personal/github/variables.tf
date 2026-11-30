@@ -6,7 +6,7 @@ variable "github_organization" {
 
 variable "github_token" {
   type        = string
-  description = "GitHub PAT with repo-admin scope (manage repo vars, secrets, files)"
+  description = "GitHub PAT with repo-admin scope (manage repo vars, secrets, files) plus read:org (the module reads org teams)"
   sensitive   = true
 }
 

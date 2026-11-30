@@ -40,7 +40,9 @@ def main() -> int:
         return 127
 
     model = os.environ.get("MODEL") or os.environ.get("AI_MODEL")
-    command = [opencode, "run", "--auto", "--print-logs"]
+    # No --print-logs: this job handles financial data and email content, so keep
+    # transcripts out of the retained Actions log.
+    command = [opencode, "run", "--auto"]
     if model:
         command += ["--model", model]
     if os.environ.get("AGENT_NAME"):
